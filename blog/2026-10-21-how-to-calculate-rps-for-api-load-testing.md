@@ -135,5 +135,6 @@ Paste a cURL command, set your target RPS and get a full latency and throughput 
 
 - [What Is p95 and p99 Latency?](/blog/what-is-p95-and-p99-latency)
 - [How to Test an API for 10,000 Requests Per Second](/blog/how-to-test-an-api-for-10000-requests-per-second)
+- [k6 vs JMeter vs Locust](/blog/k6-vs-jmeter-vs-locust)
 - [API Performance Testing Best Practices](/blog/api-performance-testing-best-practices)
 - [Getting started with Loadcurl](/docs/tutorial/getting-started)

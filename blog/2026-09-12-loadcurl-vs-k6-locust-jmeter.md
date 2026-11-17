@@ -80,4 +80,4 @@ Choose **k6 / Locust / JMeter** when:
 2. Paste into Loadcurl for a fast cloud RPS hold + PDF
 3. Promote complex journeys to k6 later if needed
 
-See [Cloud-Based vs Local Load Testing](/blog/cloud-based-vs-local-load-testing) and the [product intro](/docs/tutorial/intro).
+See [k6 vs JMeter vs Locust](/blog/k6-vs-jmeter-vs-locust), [Cloud-Based vs Local Load Testing](/blog/cloud-based-vs-local-load-testing), and the [product intro](/docs/tutorial/intro).
