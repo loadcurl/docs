@@ -3,7 +3,7 @@ id: mcp
 title: MCP keys
 sidebar_label: MCP
 sidebar_position: 7
-description: Create an MCP key and connect a client so it can run, poll, stop, and report on Loadcurl load tests.
+description: Create an MCP key and connect a client so it can run, poll, and report on Loadcurl load tests.
 ---
 
 # MCP keys
@@ -80,32 +80,17 @@ That link is the secret. In Claude, open **Settings → Connectors → Add custo
 
 ## Tools
 
-The server name is `loadcurl`. A typical run is `run_test`, then `get_test_status` until the test finishes, then `get_test_report`. Call `get_test_limits` before choosing a load that may exceed the plan.
+The server name is `loadcurl`. Call `get_test_limits`, then `run_test`, then `get_test_status` until the test finishes, then `get_test_report`. Arguments, sample prompts, and the errors each tool returns are in [**Run a test with MCP**](./mcp-tools.md).
 
 | Tool | What it does |
 |---|---|
-| `run_test` | Start a load test for the organization that owns the key. Returns the scenario id. |
-| `get_test_status` | Current status and recent status history. Poll until the status is completed or failed. |
+| `get_test_limits` | Test counts and the current plan limits for duration and requests per second. No arguments. |
+| `run_test` | Start a load test for the workspace that owns the key. Returns the scenario id. |
+| `get_test_status` | Current status and recent status history. Poll until the status is `COMPLETED` or `FAILED`. |
 | `get_test_report` | Report after the test finishes. `report_status` is `processing` until the report is ready. |
-| `list_tests` | Tests for the organization, newest first. Optional page, limit (max 100), status, and search. |
-| `stop_test` | Stop a test that is still pending, provisioned, or running. |
-| `get_test_limits` | Test counts and the current plan limits for duration and requests per second. |
+| `list_tests` | Tests for the workspace, newest first. Optional page, limit (max 100), status, and search. |
 
-`run_test` accepts:
-
-| Field | Required | Notes |
-|---|---|---|
-| `url` | Yes | HTTP or HTTPS URL |
-| `method` | Yes | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, or `OPTIONS` |
-| `name` | No | Display name, up to 255 characters |
-| `headers` | No | JSON object |
-| `query` | No | JSON object |
-| `body` | No | JSON object |
-| `duration_seconds` | No | Defaults to 10 |
-| `requests_per_second` | No | Defaults to 1 |
-| `ramp_up_seconds` | No | Defaults to 0 |
-
-`list_tests` status filter: `pending`, `provisioned`, `running`, `completed`, or `failed`. The `running` filter also includes pending and provisioned.
+There is no stop tool. A test runs until it completes or fails.
 
 ---
 
@@ -133,4 +118,4 @@ The list shows name, access key, a secret hint (`lcsk_…` plus the last four ch
 
 ## Next step
 
-See [**Workspaces and company upgrade**](./organisation-management.md) for who can manage keys, or [**Getting Started**](./getting-started.md) for the same test from the dashboard.
+See [**Run a test with MCP**](./mcp-tools.md) for each tool’s arguments and a prompt you can paste into the client. See [**Workspaces and company upgrade**](./organisation-management.md) for who can manage keys, or [**Getting Started**](./getting-started.md) for the same test from the dashboard.

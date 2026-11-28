@@ -19,7 +19,7 @@ const sidebars = {
       type: 'category',
       label: 'Workspace',
       collapsible: false,
-      items: ['tutorial/organisation-management', 'tutorial/mcp'],
+      items: ['tutorial/organisation-management', 'tutorial/mcp', 'tutorial/mcp-tools'],
     },
     {
       type: 'category',

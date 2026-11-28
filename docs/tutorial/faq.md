@@ -130,7 +130,7 @@ Yes, on the login and register screens.
 
 ### Can an agent run a load test?
 
-Yes. Owner or Admin creates a key on **MCP keys**, then connects a client with the URL and credentials shown once at creation. The client can start a test, poll status, read the report, list tests, stop a live test, and read plan limits. The same quota, domain, and plan rules apply. Details: [MCP keys](./mcp.md).
+Yes. Owner or Admin creates a key on **MCP keys**, then connects a client with the URL and credentials shown once at creation. The client can read plan limits, start a test, poll status, read the report, and list tests. The same quota, domain, and plan rules apply. There is no MCP stop tool. Details: [MCP keys](./mcp.md) and [Run a test with MCP](./mcp-tools.md).
 
 ### What if my MCP client cannot set custom headers?
 

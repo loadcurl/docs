@@ -68,7 +68,7 @@ Each workspace starts on **Free**. Every free-plan test is capped by the plan’
 | **Request quota** | Monthly allotment on the current plan: **allotted**, **available**, **held**, and **used**. Starting a test holds `duration × RPS` until the run settles. |
 | **Plan vs Usage** | **Plan** is billing and checkout. **Usage** is the quota bar, holds, and ledger. |
 | **Report** | Latency (p50–p99), throughput vs target, HTTP status mix, and success / failure rates for a completed run. |
-| **MCP key** | A credential Owner or Admin creates so an MCP client can run, poll, stop, and report on tests for this workspace. The secret is shown once. |
+| **MCP key** | A credential Owner or Admin creates so an MCP client can check limits, run a test, poll it, and read the report. The secret is shown once. See [Run a test with MCP](./mcp-tools.md). |
 
 You belong to **one active organization** at a time. Roles in a company are **Owner**, **Admin**, and **Member**.
 
