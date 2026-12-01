@@ -47,6 +47,8 @@ Example goals:
 
 Stress tests are intentionally aggressive. Use staging, clear abort criteria, and observers on CPU, memory, DB connections, and error budgets. Never treat a stress test as “just another load test” on production.
 
+For the endpoint, traffic stages, and how to read the breaking point, see [How to Stress Test a REST API](/blog/how-to-stress-test-a-rest-api).
+
 ## How they relate
 
 Think of a spectrum:

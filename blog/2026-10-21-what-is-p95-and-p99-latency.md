@@ -1,7 +1,7 @@
 ---
 slug: what-is-p95-and-p99-latency
-title: What Is p95 and p99 Latency? A Practical Guide for API Testing
-description: "p95 and p99 latency show what your slowest users really experience. Learn what percentiles mean, why averages mislead, and how to use them in load tests."
+title: "API Latency Explained: What Are p50, p95, and p99 Response Times?"
+description: "Learn what API latency is, why average response time hides slow requests, and how p50, p95, and p99 show how an API really performs under load."
 authors: [loadcurl]
 tags:
   - "Metrics & SLOs"
@@ -10,129 +10,200 @@ tags:
   - p99
   - SLOs
 keywords:
+  - API latency explained
+  - p50 p95 p99 response times
   - what is p95 and p99 latency
-  - p95 latency
-  - p99 latency
-  - latency percentiles
+  - API response time percentiles
   - tail latency
   - API load testing
 date: 2026-10-21
 ---
 
-Your load test report says the average response time is 176 ms. That sounds great, and it can still hide a problem: one in every hundred users waited almost a full second. Averages smooth out exactly the requests you most need to see. Percentile latencies such as p95 and p99 bring them back. This guide explains what they mean, how to read them, and how to use them when you load test an API.
+An API can look fast when you check it once. A single call returns in about 100 milliseconds, the status is 200, and the endpoint seems ready. Then a load test, or real traffic, shows that some users wait several seconds for the same call.
+
+Average response time often hides that split. Most requests can be quick while a smaller group is slow, and the average still looks acceptable. Percentile metrics such as p50, p95, and p99 show how those groups actually experience the API.
+
+This guide explains API latency, how response-time percentiles work, and how to use them when you measure performance under load.
 
 {/* truncate */}
 
-## What is a latency percentile?
+## What is API latency?
 
-A percentile tells you the response time below which a given share of requests fall.
+API latency is the time from sending a request to receiving its response.
 
-- **p50 (median):** half of requests were faster than this value, half were slower. It describes the typical request.
-- **p95:** 95% of requests were faster than this value. The slowest 5% were worse.
-- **p99:** 99% of requests were faster than this value. Only the slowest 1% were worse.
+A single call usually includes several steps:
 
-So if your p95 is 400 ms, then 19 out of 20 requests finished in 400 ms or less, and the twentieth took longer. Tail latency is the name for the slow end of this distribution, usually p95 and above.
+1. The client sends an HTTP request.
+2. The server receives and processes it.
+3. The server may call a database or another service.
+4. The server builds a response.
+5. The response travels back to the client.
 
-## A worked example: why the average misleads
+The time spent in that path is the response time you measure. Lower latency generally means faster responses and a better experience.
 
-Imagine 100 requests with these response times:
+Latency is not a fixed property of an endpoint. It changes with network conditions, server resources, database performance, request complexity, and how much traffic arrives at once.
 
-| Requests | Response time |
-| --- | --- |
-| 90 | 100 ms |
-| 5 | 400 ms |
-| 4 | 900 ms |
-| 1 | 3,000 ms |
+## Why average response time is not enough
 
-Now compare the summary numbers, using the nearest-rank method (sort the times, then read the value at that rank):
+Suppose a load test sends 1,000 requests. Most finish in about 100 milliseconds. A small number take several seconds.
 
-| Metric | Value | What it tells you |
+The average can still look fine, because the fast majority pulls it down. The users who hit the slow requests still wait.
+
+That is why performance work looks past the average and reads latency percentiles. Percentiles describe slices of the request set, so a slow group stays visible instead of disappearing into one number. [How to read an API load test report](/blog/how-to-read-an-api-load-test-report) is a practical walkthrough of where those numbers show up.
+
+## Understanding p50, p95, and p99
+
+### What is p50 latency?
+
+p50 is the median response time. Half of the requests completed at or below this time, and half took longer.
+
+If p50 is 100 milliseconds, half of the measured requests finished within 100 milliseconds. p50 describes typical performance.
+
+### What is p95 latency?
+
+p95 is the response time at or below which 95% of requests completed. Only the slowest 5% took longer.
+
+If p95 is 500 milliseconds, 95% of requests finished within 500 milliseconds. p95 is useful when you care about slowness that affects a meaningful share of users, not only rare outliers. Many teams set latency targets on p95. [How to set latency SLOs](/blog/how-to-set-latency-slos-for-an-http-api) covers how to turn that into a pass criterion.
+
+### What is p99 latency?
+
+p99 is the response time at or below which 99% of requests completed. Only the slowest 1% took longer.
+
+If p99 is 2 seconds, 99% of requests finished within 2 seconds, and the slowest 1% took more than that. p99 surfaces occasional but large delays that an average, and sometimes even p95, can soften. When p99 climbs while p50 stays flat, [what causes high p99 latency](/blog/what-causes-high-p99-latency-in-apis) is the usual next read.
+
+## p50 vs p95 vs p99
+
+| Metric | Meaning | What it helps identify |
 | --- | --- | --- |
-| Average | 176 ms | Looks healthy, hides the tail |
-| p50 | 100 ms | The typical request is fast |
-| p95 | 400 ms | 5 in 100 requests were slower than this |
-| p99 | 900 ms | 1 in 100 requests were slower than this |
-| Max | 3,000 ms | The single worst request |
+| p50 | 50% of requests completed within this time | Typical performance |
+| p95 | 95% of requests completed within this time | Slow requests that affect a larger group |
+| p99 | 99% of requests completed within this time | Extreme latency and tail performance |
 
-The average is only 76 ms above the median, yet the p99 is nine times the median. If you only watched the average, you would never notice.
+An illustrative set of measurements:
 
-## Why p99 matters more than it looks
-
-One slow request in a hundred sounds acceptable until you remember that a single screen or workflow rarely makes one API call. If a page makes 20 calls and each has a 1% chance of landing in the slow tail, the chance that at least one is slow is:
-
-```
-P = 1 − 0.99^20 ≈ 0.18
-```
-
-That is roughly 18% of page loads hitting a slow call, even though each individual endpoint looks fine at p99. The same effect applies across microservices: a request that fans out to several backends is only as fast as its slowest dependency.
-
-Tail latency also tends to be the first thing that breaks under load. When a system nears its limit, queues build up and a few unlucky requests wait far longer than the rest, so p99 moves long before the average does.
-
-## Which percentile should you track?
-
-| Percentile | Best for |
+| Metric | Response time |
 | --- | --- |
-| p50 | Understanding the typical experience and spotting broad regressions |
-| p95 | The main target for most user-facing APIs, since it covers almost everyone |
-| p99 | Catching the tail, setting SLOs and spotting early signs of saturation |
-| p99.9 | High-volume systems where 1 in 1,000 is still a lot of users |
+| p50 | 100 ms |
+| p95 | 450 ms |
+| p99 | 1,800 ms |
 
-A practical default is to set a goal on p95 and keep an eye on p99. Choose the actual targets from what your users need. A checkout call and a background sync have very different tolerances, so set them per endpoint, not as one global number.
+These are example measurements, not universal benchmarks. In this case most requests are relatively fast, and the slowest requests take much longer. An average alone would miss that gap.
 
-## How to read percentiles in a load test
+## What causes high API latency?
 
-1. **Measure under load, not idle.** Latency at 5 RPS says little about latency at 500 RPS. Compare percentiles at each load level and note where p95 and p99 start to climb away from p50.
-2. **Watch the gap.** A widening gap between p50 and p99 is an early warning of queueing, lock contention or resource exhaustion, even while the average still looks calm.
-3. **Check it alongside errors.** Timeouts and 5xx responses often are not counted in successful-request latency, so a good p99 with a rising error rate is not a good result.
-4. **Use enough requests.** A p99 computed from 50 requests is mostly noise. Aim for at least a few hundred requests, and more for p99 and above.
-5. **Never average percentiles.** The average of two p99 values is not the p99 of the combined traffic. Compare runs side by side instead, or merge the raw data before computing.
+Several common limits push response times up.
 
-## Common causes of a high p99
+### Database bottlenecks
 
-- Garbage collection pauses or cold starts
-- Connection pool or thread pool exhaustion
-- Slow or unindexed database queries that only affect certain inputs
-- Cache misses on the first request for a key
-- Retries without backoff, which pile extra load onto a struggling service
-- Noisy neighbours on shared infrastructure
+Slow queries, missing indexes, and inefficient data retrieval add time on the request path. Under load, those queries also wait on connections and locks.
 
-The fix starts with finding which requests are slow, then asking what they have in common: the same endpoint, the same input, the same time window.
+### Server resource limitations
 
-## How to see p50, p95 and p99 in Loadcurl
+When CPU, memory, or connection capacity is tight, the API spends more time waiting to process work that would otherwise be quick.
 
-Every Loadcurl test report includes p50, p95 and p99 latency, plus the throughput achieved against your target RPS and a breakdown of status codes including timeouts. To get them:
+### Network delays
 
-1. Paste your cURL command into a new test and set your target RPS, ramp-up and duration.
-2. Run the test from cloud load generators, with nothing to install.
-3. Open the report, compare p50 against p95 and p99, and download it as a PDF to share with your team.
+Congestion, geographic distance, and unstable connectivity add time before the server even starts, and again on the way back.
 
-Run the same test before and after a change to see whether the tail actually improved.
+### Third-party API dependencies
 
-## FAQ
+If the handler waits on an external service, that service's delay becomes part of your response time. A fast application in front of a slow dependency still looks slow to the caller.
 
-### Is p95 or p99 better?
+### High concurrent traffic
 
-Neither is better, they answer different questions. p95 reflects the experience of almost everyone, while p99 exposes the tail. Most teams set targets on p95 and monitor p99.
+When too many requests arrive together, queues form. Processing times grow, and timeouts become more common. The same endpoint can look healthy at a low rate and slow once the rate climbs. [How to identify API bottlenecks](/blog/how-to-identify-api-bottlenecks) is a checklist for separating those causes in a report.
 
-### What is a good p99 latency?
+## How to measure API latency during load testing
 
-It depends on the endpoint and what your users expect. Set targets from user-facing needs, then check them under realistic load.
+One manual request shows what the endpoint does when it is idle. It does not show how latency changes as traffic increases.
 
-### What is the difference between p50 and the average?
+### Step 1: Choose the endpoint
 
-p50 is the median, the middle value. The average is the sum divided by the count, and a few very slow requests can pull it far from the typical experience.
+Pick the endpoint you want to evaluate. Include the headers, authentication, and payload the real call uses. Test only systems you are authorized to test.
 
-### What is tail latency?
+### Step 2: Establish a baseline
 
-The response times at the slow end of the distribution, usually p95, p99 and above. It matters because slow outliers affect real users and compound across multiple calls.
+Run at a relatively low request rate and record response times, including p50, p95, and p99. Later steps are compared with that baseline.
 
-## Ready to see your own p95 and p99?
+### Step 3: Increase traffic gradually
 
-Paste a cURL command, set your load and get p50, p95 and p99 latency in a shareable report, in minutes. [Try Loadcurl free](https://loadcurl.com).
+Raise the request rate in steps. The question is how latency moves as more requests reach the API, not whether a single large burst produces errors. [How to calculate RPS](/blog/how-to-calculate-rps-for-api-load-testing) helps choose the rates, and [ramp-up](/blog/what-is-ramp-up-in-load-testing) controls how quickly each step arrives.
+
+### Step 4: Analyze percentiles
+
+Read p50, p95, and p99 at each level. A widening gap between p50 and p99 means the slow tail is growing even when typical requests still look fine.
+
+### Step 5: Identify bottlenecks
+
+Compare latency across traffic levels, then check server resources, database queries, and external dependencies. Latency in the report points at the symptom. Infrastructure metrics point at the cause.
+
+### Step 6: Optimize and retest
+
+Change one thing, then run the same profile again. The retest is what shows whether p95 and p99 actually improved.
+
+## How Loadcurl helps you read API latency
+
+Checking one response in a terminal shows a single sample. A load test shows the distribution.
+
+[Loadcurl](https://loadcurl.com) is a dashboard for HTTP API load tests. You start from a request you already have, set the workload, and read latency across the run.
+
+| What you configure | What it does |
+| --- | --- |
+| Request | Import an existing cURL or Postman request |
+| RPS | Set the request rate |
+| Ramp-up and duration | Control how traffic increases and how long the run lasts |
+| Report | Review latency, throughput, and errors, including p50, p95, and p99 |
+
+Run the same request at a low rate and again at higher rates, then compare the percentiles. The [getting started docs](/docs/tutorial/getting-started) cover domain verification, RPS, and reports.
+
+## Best practices for improving API latency
+
+- Optimize slow database queries
+- Cache where the data and freshness rules allow it
+- Remove API calls that the request does not need
+- Tighten application work on the hot path
+- Watch server resources while the test runs
+- Review third-party dependencies the handler waits on
+- Load test regularly, not only before a launch
+- Track p95 and p99 alongside the average
+
+Base the change on a measurement. A faster average with a worse p99 is not an improvement for the users in that tail.
+
+## Conclusion
+
+API latency is one of the clearest signals of how an application feels in use. Average response time is a summary. p50, p95, and p99 show how different groups of requests experience the same API.
+
+Measure those percentiles as traffic increases, find the slow operations they point to, and retest after the change.
+
+To run these measurements from an existing API request, [start with Loadcurl](https://app.loadcurl.com/auth/register).
+
+## Frequently asked questions
+
+### What is a good p95 latency for an API?
+
+There is no universal benchmark. An acceptable p95 depends on what the API does, what the application requires, and what users expect from that call. Set the target per endpoint, then check it under a realistic request rate.
+
+### Is p99 latency more important than average latency?
+
+Both are useful. The average is a broad summary. p99 shows slow requests that the average can hide. Which one you treat as the goal depends on the performance objective. Most user-facing APIs need both.
+
+### What is the difference between API latency and response time?
+
+Latency often refers to delay in communication or in processing. Response time usually means the full duration from sending the request to receiving the response. Monitoring tools do not all use the words the same way, so check which clock the report is using.
+
+### Why does API latency increase under load?
+
+More traffic creates contention for CPU, memory, connections, and database capacity. Queues grow, dependencies slow down, and the network gets busier. Those delays show up first in the tail, then in the average.
+
+### How can I reduce p95 and p99 latency?
+
+Find the slow operations with profiling and with load-test percentiles. Then optimize the queries, allocation, and dependencies those requests wait on, and run the same test again to confirm the tail moved.
 
 ## Related guides
 
 - [What Causes High p99 Latency in APIs?](/blog/what-causes-high-p99-latency-in-apis)
-- [How to Calculate RPS for API Load Testing](/blog/how-to-calculate-rps-for-api-load-testing)
-- [How to Identify API Bottlenecks](/blog/how-to-identify-api-bottlenecks)
+- [How to Set Latency SLOs for an HTTP API](/blog/how-to-set-latency-slos-for-an-http-api)
 - [How to Read an API Load Test Report](/blog/how-to-read-an-api-load-test-report)
+- [How to Identify API Bottlenecks](/blog/how-to-identify-api-bottlenecks)
+- [How to Calculate RPS for API Load Testing](/blog/how-to-calculate-rps-for-api-load-testing)
+- [Getting started with Loadcurl](/docs/tutorial/getting-started)
