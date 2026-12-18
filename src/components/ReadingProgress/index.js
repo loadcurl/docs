@@ -4,7 +4,6 @@ import styles from './styles.module.css';
 function findContentEl() {
   return (
     document.querySelector('.theme-doc-markdown') ||
-    document.querySelector('.theme-blog-markdown') ||
     document.querySelector('article .markdown') ||
     document.querySelector('article')
   );

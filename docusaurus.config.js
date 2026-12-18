@@ -82,24 +82,8 @@ const config = {
         docs: {
           sidebarPath: "./sidebars.js",
         },
-        blog: {
-          showReadingTime: true,
-          blogTitle: "Loadcurl Blog",
-          blogDescription:
-            "API load testing guides — RPS, latency percentiles, curl workflows, and cloud load testing.",
-          postsPerPage: 6,
-          blogSidebarTitle: "Recent posts",
-          blogSidebarCount: 8,
-          feedOptions: {
-            type: ["rss", "atom"],
-            title: "Loadcurl Blog",
-            description:
-              "Practical guides on API load testing from the Loadcurl team.",
-          },
-          onInlineTags: "warn",
-          onInlineAuthors: "warn",
-          onUntruncatedBlogPosts: "warn",
-        },
+        // Blog lives on https://loadcurl.com/blog
+        blog: false,
         theme: {
           customCss: "./src/css/custom.css",
         },
@@ -107,7 +91,7 @@ const config = {
           lastmod: "date",
           changefreq: "weekly",
           priority: 0.5,
-          ignorePatterns: ["/blog/tags/**", "/tags/**", "/search"],
+          ignorePatterns: ["/search"],
           filename: "sitemap.xml",
         },
       }),

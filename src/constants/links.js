@@ -121,7 +121,7 @@ export const NAVBAR_ITEMS = [
     activeBaseRegex: '/docs/tutorial/faq/?$',
   },
   {
-    to: '/blog',
+    href: `${LINKS.website}/blog`,
     label: LINK_LABELS.blog,
     position: 'left',
   },
@@ -162,7 +162,7 @@ export const FOOTER_LINKS = [
       },
       {
         label: LINK_LABELS.blog,
-        to: '/blog',
+        href: `${LINKS.website}/blog`,
         icon: LINK_ICONS.book,
       },
     ],
